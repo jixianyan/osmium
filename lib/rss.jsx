@@ -7,13 +7,11 @@ import { DataProvider } from '@/contexts/data'
 import { action as getData } from '@/pages/api/data'
 import NotionRenderer from '@/components/NotionRenderer'
 
-const createFeedContent = async post => {
-  const data = await getData()
-
+const createFeedContent = async (post, data) => {
   const content = ReactDOMServer.renderToString(
     <ConfigProvider value={clientConfig}>
       <DataProvider data={data} noRouter>
-        <NotionRenderer recordMap={await api.getPage(post.id)}/>,
+        <NotionRenderer recordMap={await api.getPage(post.id)}/>
       </DataProvider>
     </ConfigProvider>
   )
@@ -39,13 +37,20 @@ export async function generateRss (posts) {
       link: config.link,
     },
   })
-  for (const post of posts) {
+
+  // Fetch all posts at once. One after another would take around 10 seconds, which is too long for some serverless
+  // functions
+  const data = await getData()
+  const contents = await Promise.all(posts.map(post => createFeedContent(post, data)))
+
+  for (const [idx, post] of posts.entries()) {
+    const link = `${config.link}/${post.slug || post.hash}`
     feed.addItem({
       title: post.title,
-      id: `${config.link}/${post.slug}`,
-      link: `${config.link}/${post.slug}`,
+      id: link,
+      link,
       description: post.summary,
-      content: await createFeedContent(post),
+      content: contents[idx],
       date: new Date(post.date),
     })
   }
