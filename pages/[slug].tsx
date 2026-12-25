@@ -24,7 +24,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }
 }
 
-const NOT_FOUND = { notFound: true }
+// Look again next time, because the post might be published by then
+const NOT_FOUND = { notFound: true, revalidate: 1 } as const
 
 export const getStaticProps = async ({ params: { slug } }: { params: Params }) => {
   const id = parsePageId(slug)
