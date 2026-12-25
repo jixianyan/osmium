@@ -16,6 +16,9 @@
     "url": "https://github.com/osmium-blog/osmium/issues",
     "email": "osmium@silent.land"
   },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "OSMIUM_CACHE=1 jiti scripts/prebuild.ts",
