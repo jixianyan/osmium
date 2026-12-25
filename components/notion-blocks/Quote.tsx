@@ -12,7 +12,7 @@ export default function Quote ({ block, children }: Block.Props) {
       block={block}
       className={cn('osmium-quote', { 'osmium-quote-large': size === 'large' })}
     >
-      <div>
+      <div className="osmium-quote-content">
         <p>
           <Text value={titleRaw} block={block}/>
         </p>

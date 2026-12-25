@@ -1,43 +1,34 @@
-import { useCallback, useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
-import Link from 'next/link'
 import { parseURL } from 'ufo'
 import cn from 'classnames'
 
 import css from './styles.module.scss'
 import { useData } from '@/contexts/data'
 import { useLocale } from '@/contexts/locale'
-import SiteNav from '@/components/site-nav'
+import SiteNav, { SearchLink } from '@/components/site-nav'
+import { useIsAbove } from './heading'
 import SiteTitle from './site-title'
 
 type Props = {
+  /** Title of the current page */
   title?: string
+  /** The element showing the title of the current page */
+  heading: HTMLElement | null
+  /** Whether the heading is actually the site title */
+  hasHero?: boolean
   fullWidth?: boolean
-  className?: string
 }
 
-export default function Header ({ title, fullWidth = false, className }: Props) {
-  const navRef = useRef<HTMLDivElement | null>(null)
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
-  const handler = useCallback<IntersectionObserverCallback>(([entry]) => {
-    navRef.current?.classList.toggle('sticky-nav-full', !entry.isIntersecting)
-  }, [])
+export default function Header ({ title, heading, hasHero = false, fullWidth = false }: Props) {
+  // Don't repeat what is already visible in the heading
+  const isHeadingAbove = useIsAbove(heading)
+  const visibleTitle = hasHero
+    ? isHeadingAbove ? 'site' : undefined
+    : isHeadingAbove && title ? 'page' : 'site'
 
-  useEffect(() => {
-    if (!sentinelRef.current) return
-
-    const sentinelEl = sentinelRef.current
-    const observer = new IntersectionObserver(handler)
-    observer.observe(sentinelEl)
-
-    return () => {
-      sentinelEl && observer.unobserve(sentinelEl)
-    }
-  }, [handler, sentinelRef])
-
-  function handleClickHeader (ev: MouseEvent) {
-    if (ev.target === navRef.current) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+  function handleClick (ev: MouseEvent) {
+    if (!(ev.target as Element).closest('a, button')) {
+      window.scrollTo({ top: 0 })
     }
   }
 
@@ -61,33 +52,14 @@ export default function Header ({ title, fullWidth = false, className }: Props) 
       }),
   ]
 
-  return <>
-    <div className="observer-element h-4 md:h-12" ref={sentinelRef}/>
-    <div
-      ref={navRef}
-      id="sticky-nav"
-      className={cn(
-        className,
-        'sticky-nav group w-full px-4 h-6 flex flex-row justify-between items-center mb-2 md:mb-12 py-8 bg-opacity-60',
-        fullWidth ? 'md:px-24' : 'max-w-3xl mx-auto',
-      )}
-      onClick={handleClickHeader}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="caret w-6 h-6 absolute inset-x-0 bottom-0 mx-auto pointer-events-none opacity-30 group-hover:opacity-100 transition duration-100"
-      >
-        <path
-          d="M12 10.828l-4.95 4.95-1.414-1.414L12 8l6.364 6.364-1.414 1.414z"
-          className="fill-black dark:fill-white"
-        />
-      </svg>
-      <SiteTitle pageTitle={title}/>
-      <SiteNav items={navItems} className="flex-shrink-0 ml-4">
-        <Link href="/search" title={locale.NAV.SEARCH} className={css.site_nav_search}>
-          <i/>
-        </Link>
-      </SiteNav>
-    </div>
-  </>
+  return (
+    <header className={css.header} onClick={handleClick}>
+      <div className={cn(css.header_content, fullWidth && css.full_width)}>
+        <SiteTitle pageTitle={title} visibleTitle={visibleTitle}/>
+        <SiteNav items={navItems} className={css.header_nav}>
+          <SearchLink/>
+        </SiteNav>
+      </div>
+    </header>
+  )
 }

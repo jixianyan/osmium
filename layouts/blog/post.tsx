@@ -11,6 +11,8 @@ import UserAvatar from '@/components/UserAvatar'
 import FormattedDate from '@/components/FormattedDate'
 import TagItem from '@/components/TagItem'
 import Comments from '@/components/comments'
+import { useHeadingRef } from './heading'
+import PostNav from './post-nav'
 
 type Props = {
   post: PageMeta
@@ -18,33 +20,22 @@ type Props = {
 }
 
 export default function PostLayout ({ post, recordMap }: Props) {
-  const config = useConfig()
   const { scheme } = useTheme()
+  const headingRef = useHeadingRef()
 
   const { title, type, date, tags, fullWidth } = post
 
-  // @ts-ignore
   return <>
-    <div className={cn(css.post_layout, fullWidth && css.fullwidth)}>
+    <div className={cn(css.post_layout, fullWidth && css.full_width)}>
       <article>
-        <h1 className={css.post_title}>{title}</h1>
+        <h1 ref={headingRef} className={css.post_title}>{title}</h1>
         {type !== 'Page' && (
           <div className={css.post_info}>
-            <div className="flex">
-              <a href={config.socialLink || '#'} className="flex">
-                <UserAvatar className="rounded-full"/>
-                <p className="ml-2 md:block">{config.author}</p>
-              </a>
-              <span className="hidden sm:block ml-2">/</span>
-            </div>
+            <Author/>
             <FormattedDate date={date}/>
-            {tags.length > 0 && (
-              <div className="flex flex-nowrap max-w-full overflow-x-auto article-tags">
-                {tags.map(tag => (
-                  <TagItem key={tag} tag={tag}/>
-                ))}
-              </div>
-            )}
+            {tags.map(tag => (
+              <TagItem key={tag} tag={tag}/>
+            ))}
           </div>
         )}
         <div className={css.post_content}>
@@ -52,23 +43,27 @@ export default function PostLayout ({ post, recordMap }: Props) {
         </div>
       </article>
       <aside>
-        {/* `65px` is the height of expanded nav */}
-        {/* Plus 16px to keep margin */}
-        {/* TODO: Remove the magic number */}
-        <TableOfContents
-          recordMap={recordMap}
-          className="lg:inline-block sticky lg:mr-4"
-          style={{ top: 65 + 16 + 'px' }}
-        />
+        <TableOfContents collapsible recordMap={recordMap} className={css.post_toc_collapsed}/>
+        <TableOfContents recordMap={recordMap} className={css.post_toc}/>
       </aside>
     </div>
-    {/* @ts-ignore */}
-    <Comments
-      post={post}
-      className={cn(
-        'px-4 font-medium text-gray-500 dark:text-gray-400 my-5',
-        fullWidth ? 'md:px-24' : 'mx-auto max-w-2xl',
-      )}
-    />
+    <div className={cn(css.post_footer, css.column, fullWidth && css.full_width)}>
+      {/* @ts-ignore */}
+      <Comments post={post}/>
+      {type !== 'Page' && <PostNav post={post}/>}
+    </div>
   </>
+}
+
+function Author () {
+  const { author, socialLink } = useConfig()
+
+  const content = <>
+    <UserAvatar/>
+    {author}
+  </>
+
+  return socialLink
+    ? <a href={socialLink} className={css.post_author}>{content}</a>
+    : <span className={css.post_author}>{content}</span>
 }

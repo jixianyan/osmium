@@ -10,7 +10,7 @@ export async function getStaticPaths () {
   const paths = Object.keys(db.tagStats).map(tag => ({ params: { tag } }))
   return {
     paths,
-    fallback: true,
+    fallback: 'blocking',
   }
 }
 

@@ -2,37 +2,38 @@ import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Image from 'next/image'
 import { joinURL } from 'ufo'
+import cn from 'classnames'
 
+import css from './styles.module.scss'
 import { useConfig } from '@/contexts/config'
 import { useLocale } from '@/contexts/locale'
+import DottedText from '@/components/dotted-title/dotted-text'
 
 type Props = {
   pageTitle?: string
+  visibleTitle?: 'site' | 'page'
 }
 
-export default function SiteTitle ({ pageTitle }: Props) {
+export default function SiteTitle ({ pageTitle, visibleTitle }: Props) {
   const router = useRouter()
   const config = useConfig()
   const locale = useLocale()
 
   return (
-    <Link href="/" aria-label={config.title} className="site-block-title">
+    <Link href="/" aria-label={config.title} className={css.site_title}>
       {config.logo && (
         <Image
           src={joinURL(config.path, config.logo)}
-          alt={'Logo of ' + config.title}
+          alt=""
           width={32}
           height={32}
-          className="site-logo"
+          className={cn(css.site_logo, config.logoIsDark && css.is_dark)}
         />
       )}
-      <span>
-        {router.asPath !== '/' && <span className="back-to-home">{locale.NAV.BACK_TO_HOME}</span>}
-        {pageTitle && <span className="page-title">{pageTitle}</span>}
-        <span className="site-title">
-          <span className="site-name">{config.title}</span>
-          {config.description && <span className="site-description">{config.description}</span>}
-        </span>
+      <span aria-hidden="true" data-visible={visibleTitle} className={css.site_title_text}>
+        <span className={css.site_name}><DottedText text={config.title}/></span>
+        {pageTitle && <span className={css.page_title}>{pageTitle}</span>}
+        {router.asPath !== '/' && <span className={css.back_to_home}>← {locale.NAV.BACK_TO_HOME}</span>}
       </span>
     </Link>
   )

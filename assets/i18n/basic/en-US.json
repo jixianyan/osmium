@@ -4,13 +4,19 @@
     "INDEX": "Posts",
     "RSS": "RSS",
     "SEARCH": "Search",
-    "ABOUT": "About"
+    "ABOUT": "About",
+    "MENU": "Menu",
+    "THEME": "Theme"
   },
   "PAGINATION": {
     "PREV": "Prev",
     "NEXT": "Next"
   },
   "PAGE": {
+    "POST": {
+      "TOC": "On this page",
+      "COPY_CODE": "Copy"
+    },
     "SEARCH": {
       "INPUT_PLACEHOLDER": {
         "SEARCH_ARTICLES": "Search articles",

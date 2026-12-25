@@ -1,36 +1,53 @@
 import { createContext, useContext, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import type { ExtendedRecordMap } from 'notion-types'
 
 import type { PageMeta } from '@/lib/server/page'
 import { useConfig } from '@/contexts/config'
 import type { Props as SearchLayoutProps } from '@/layouts/blog/search'
+import BlogRoot from '@/layouts/blog/root'
+import DocsRoot from '@/layouts/docs/root'
+import BlankRoot from '@/layouts/blank/root'
 
-const requireLayoutRoot = (require as any).context('@/layouts', true, /^\.\/\w+\/root\.tsx$/)
-const requireLayout = (require as any).context('@/layouts', true, /^\.\/\w+\/(root|index|post|search)\.tsx$/, 'lazy')
-const loadLayout = (name: string) => {
-  const _require = (key: string) => requireLayout.keys().includes(key)
-    ? requireLayout(key)
-    : Promise.resolve(() => null)
-  return {
-    Root: requireLayoutRoot(`./${name}/root.tsx`).default,
-    Index: dynamic<Partial<{
-      posts: PageMeta[]
-      total: number
-    }>>(() => _require(`./${name}/index.tsx`)),
-    Post: dynamic<Partial<{
-      post: PageMeta
-      recordMap: ExtendedRecordMap
-    }>>(() => _require(`./${name}/post.tsx`)),
-    Search: dynamic<SearchLayoutProps>(() => _require(`./${name}/search.tsx`)),
-  }
+type Layout = {
+  Root: ComponentType<{ children: ReactNode }>
+  Index: ComponentType<Partial<{ posts: PageMeta[], total: number }>>
+  Post: ComponentType<Partial<{ post: PageMeta, recordMap: ExtendedRecordMap }>>
+  Search: ComponentType<SearchLayoutProps>
+}
+
+const Nothing = () => null
+
+/*
+ * Next.js only renders lazy-loaded components on the server when it's able to find out what they are at build time. So
+ * keep them on the top level of the module, and don't replace the paths with variables.
+ */
+const layouts: Record<string, Layout> = {
+  blog: {
+    Root: BlogRoot,
+    Index: dynamic<any>(() => import('@/layouts/blog/index')),
+    Post: dynamic<any>(() => import('@/layouts/blog/post')),
+    Search: dynamic<any>(() => import('@/layouts/blog/search')),
+  },
+  docs: {
+    Root: DocsRoot,
+    Index: dynamic<any>(() => import('@/layouts/docs/index')),
+    Post: dynamic<any>(() => import('@/layouts/docs/post')),
+    Search: Nothing,
+  },
+  blank: {
+    Root: BlankRoot as Layout['Root'],
+    Index: Nothing,
+    Post: Nothing,
+    Search: Nothing,
+  },
 }
 
 type Context = {
   layout: string
   setLayout: (layout: string) => void
-  Layout: ReturnType<typeof loadLayout>
+  Layout: Layout
 }
 
 const LayoutContext = createContext<Context>(undefined as any)
@@ -38,7 +55,7 @@ const LayoutContext = createContext<Context>(undefined as any)
 export function LayoutProvider ({ children }: { children: ReactNode }) {
   const config = useConfig()
   const [layout, setLayout] = useState(config.layout)
-  const Layout = loadLayout(layout)
+  const Layout = layouts[layout]
 
   return (
     <LayoutContext.Provider value={{ layout, setLayout, Layout }}>

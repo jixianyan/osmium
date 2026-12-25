@@ -1,7 +1,5 @@
 import Link from 'next/link'
-import cn from 'classnames'
 
-import { useConfig } from '@/contexts/config'
 import { useLocale } from '@/contexts/locale'
 
 type Props = {
@@ -10,39 +8,22 @@ type Props = {
 }
 
 export default function Pagination ({ page, showNext }: Props) {
-  const config = useConfig()
   const locale = useLocale()
 
   const currentPage = +page
 
-  let additionalClassName: string
-  switch (true) {
-    case currentPage === 1 && showNext:
-      additionalClassName = 'justify-end'
-      break
-    case currentPage !== 1 && !showNext:
-      additionalClassName = 'justify-start'
-      break
-    default:
-      additionalClassName = 'justify-between'
-  }
-
   return (
-    <div className={cn('flex mt-5 font-medium text-black dark:text-gray-100', additionalClassName)}>
-      {currentPage !== 1 && (
-        <Link href={`/page/${currentPage - 1}`}>
-          <button rel="prev" className="block cursor-pointer">
-            ← {locale.PAGINATION.PREV}
-          </button>
+    <nav className="flex justify-between mt-16 font-bold text-ink">
+      {currentPage > 1 && (
+        <Link href={`/page/${currentPage - 1}`} rel="prev" className="hover:text-dot transition-colors duration-100">
+          ← {locale.PAGINATION.PREV}
         </Link>
       )}
       {showNext && (
-        <Link href={`/page/${currentPage + 1}`}>
-          <button rel="next" className="block cursor-pointer">
-            {locale.PAGINATION.NEXT} →
-          </button>
+        <Link href={`/page/${currentPage + 1}`} rel="next" className="ml-auto hover:text-dot transition-colors duration-100">
+          {locale.PAGINATION.NEXT} →
         </Link>
       )}
-    </div>
+    </nav>
   )
 }

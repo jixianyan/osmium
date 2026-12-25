@@ -1,13 +1,35 @@
 import { Head, Html, Main, NextScript } from 'next/document'
 import cn from 'classnames'
+import { joinURL } from 'ufo'
 
-import { FONTS_SANS, FONTS_SERIF } from '@/consts'
-import tailwindConfig from '@/tailwind.config'
+import { THEME_KEY } from '@/consts'
+import { getFontFamily, getMonoFontFamily } from '@/lib/font'
 import { config } from '@/lib/server/config'
 
-const fontFamily = ['sans-serif', 'serif'].includes(config.font)
-  ? { 'sans-serif': FONTS_SANS.join(','), 'serif': FONTS_SERIF.join(',') }[config.font]
-  : config.font
+// Runs before the first paint, so nothing flashes in the wrong color scheme
+const initScript = `
+(function (root) {
+  if (root.classList.contains('color-scheme-unset')) {
+    var theme
+    try { theme = localStorage.getItem('${THEME_KEY}') } catch (e) {}
+    var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    root.classList.remove('color-scheme-unset')
+    root.classList.toggle('dark', dark)
+  }
+  // Animations are opt-in: visitors without JavaScript or preferring reduced motion get the final state
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    root.classList.add('motion')
+  }
+})(document.documentElement)
+`
+
+const getDescriptionFontFace = () => `
+@font-face {
+  font-family: 'Site Description';
+  src: url('${joinURL('/', config.path, config.descriptionFont)}') format('woff2');
+  font-display: swap;
+}
+`
 
 export default function MyDocument () {
   const initialColorScheme = {
@@ -31,32 +53,18 @@ export default function MyDocument () {
             <meta name="theme-color" content={config.appearance === 'dark' ? config.darkBackground : config.lightBackground}/>
           )
         }
-        <style>
-          {`
-          .color-scheme-unset, .color-scheme-unset body {
-            background-color: ${tailwindConfig.theme.extend.colors.day.DEFAULT} !important;
-          }
-
-          @media (prefers-color-scheme: dark) {
-            .color-scheme-unset, .color-scheme-unset body {
-              background-color: ${tailwindConfig.theme.extend.colors.night.DEFAULT} !important;
-            }
-          }
-
-          .fouc {
-            opacity: 0;
-            transform: translateY(-40px);
-          }
-
-          .fouc-transition {
-            transition-property: opacity transform;
-            transition-duration: 500ms;
-            transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
-          }
-          `}
-        </style>
+        <script dangerouslySetInnerHTML={{ __html: initScript }}/>
+        {config.descriptionFont && (
+          <style dangerouslySetInnerHTML={{ __html: getDescriptionFontFace() }}/>
+        )}
       </Head>
-      <body className="fouc fouc-transition bg-day dark:bg-night" style={{ fontFamily }}>
+      <body
+        style={{
+          'fontFamily': 'var(--font)',
+          '--font': getFontFamily(config.font),
+          '--font-mono': getMonoFontFamily(config.font),
+        }}
+      >
         <Main/>
         <NextScript/>
       </body>

@@ -1,7 +1,5 @@
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import { useConfig } from '@/contexts/config'
-import { setDefaultTimezone } from '@/lib/dayjs'
 
 const LocaleContext = createContext<Osmium.LocaleData | undefined>(undefined)
 
@@ -11,12 +9,6 @@ type Props = {
 }
 
 export function LocaleProvider ({ value, children }: Props) {
-  const { timezone } = useConfig()
-
-  useEffect(() => {
-    setDefaultTimezone(timezone)
-  }, [timezone])
-
   return (
     <LocaleContext.Provider value={value}>
       {children}

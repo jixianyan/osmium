@@ -1,0 +1,104 @@
+.group {
+  @apply relative;
+
+  & + & {
+    @apply mt-12;
+  }
+}
+
+.year {
+  @apply mb-4 text-lg leading-7 font-bold text-brand;
+
+  // Hang it in the margin, so the titles stay aligned with everything else
+  @media (min-width: theme('screens.lg')) {
+    @apply absolute right-full top-0 bottom-0 mr-10 mb-0;
+
+    // The year stays visible until the next one arrives
+    &::before {
+      content: none;
+    }
+  }
+}
+
+.list {
+  @apply flex flex-col gap-y-8;
+}
+
+.post,
+.proverb {
+  @apply relative grid gap-x-6;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.title {
+  @apply text-lg leading-7 font-bold text-ink;
+
+  a {
+    @apply transition-colors duration-150;
+
+    // Make the entire item clickable
+    &::after {
+      @apply absolute -inset-y-3 -inset-x-4;
+      content: '';
+    }
+  }
+
+  // The dot drops in as if the title were an i
+  &::before {
+    @apply absolute -left-5 top-[0.65rem] w-2 h-2 bg-dot rounded-full opacity-0 transition duration-200;
+    content: '';
+    transform: translateY(-14px);
+    // Overshoot a bit
+    transition-timing-function: cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .post:hover &,
+  .post:focus-within & {
+    a {
+      @apply text-brand;
+    }
+
+    @media (min-width: theme('screens.sm')) {
+      &::before {
+        @apply opacity-100;
+        transform: none;
+      }
+    }
+  }
+}
+
+.date {
+  @apply text-sm leading-7 text-muted whitespace-nowrap;
+}
+
+.summary {
+  @apply col-span-full mt-1 leading-7;
+}
+
+.tags {
+  @apply col-span-full mt-1.5 flex flex-wrap gap-x-3;
+
+  a {
+    // Above the link covering the item
+    @apply relative;
+  }
+}
+
+/* Posts without content */
+
+.proverb {
+  @apply gap-x-3;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.avatar {
+  @apply self-end;
+}
+
+.bubble {
+  @apply justify-self-start px-4 py-2 leading-7 text-ink bg-soft rounded-2xl rounded-bl-sm;
+}
+
+.proverb .date {
+  @apply self-center ml-3;
+}

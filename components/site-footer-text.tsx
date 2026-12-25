@@ -18,5 +18,5 @@ export default function SiteFooterText () {
 function getSinceText (since: string | number): string {
   since = +since
   const now = new Date().getFullYear()
-  return Number.isNaN(since) || since === now ? String(since) : `${since} - ${now}`
+  return Number.isNaN(since) || since === now ? String(since) : `${since}–${now}`
 }

@@ -5,7 +5,6 @@ import Database from '@/lib/server/database'
 import Page from '@/lib/server/page'
 //
 import type { GetStaticPaths, InferGetStaticPropsType } from 'next'
-import { useRouter } from 'next/router'
 import type { PageBlock } from 'notion-types'
 
 import { useLayout } from '@/contexts/layout'
@@ -21,7 +20,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
   const paths = [...db.all.values()].map(page => ({ params: { slug: page.slug || page.hash } }))
   return {
     paths,
-    fallback: true,
+    fallback: 'blocking',
   }
 }
 
@@ -69,11 +68,8 @@ export const getStaticProps = async ({ params: { slug } }: { params: Params }) =
 }
 
 export default function PagePost ({ post, recordMap }: InferGetStaticPropsType<typeof getStaticProps>) {
-  const router = useRouter()
   const { Layout } = useLayout()
 
-  // TODO: It would be better to render something
-  if (router.isFallback) return null
-
-  return <Layout.Post post={post} recordMap={recordMap}/>
+  // Don't let states like opened toggles survive when going from one page to another
+  return <Layout.Post key={post.id} post={post} recordMap={recordMap}/>
 }

@@ -1,0 +1,141 @@
+@use '@/assets/icons';
+
+@mixin popup {
+  @apply absolute top-full right-0 z-10 mt-3 -mr-1.5 p-1.5 min-w-[10rem] whitespace-nowrap;
+  @apply bg-page border border-line rounded-lg shadow-lg shadow-black/5;
+}
+
+// Show the items directly instead of in a popup, if there is enough space for them
+@mixin expanded {
+  @media (min-width: theme('screens.sm')) {
+    .nav:not([data-crowded]) & {
+      @content;
+    }
+  }
+
+  @media (min-width: theme('screens.lg')) {
+    .nav[data-crowded] & {
+      @content;
+    }
+  }
+}
+
+.nav {
+  @apply relative flex items-center gap-x-5 text-ink;
+
+  i {
+    @apply flex-none block w-5 h-5;
+  }
+}
+
+/* Items */
+
+.list {
+  @include popup;
+
+  .nav:not([data-menu-open]) & {
+    @apply hidden;
+  }
+
+  @include expanded {
+    @apply static m-0 p-0 min-w-0 flex items-center gap-x-5 bg-transparent border-0 shadow-none;
+  }
+}
+
+.link,
+.theme_option {
+  @apply relative w-full px-3 py-2 flex items-center justify-between gap-x-6 rounded transition-colors duration-100;
+  @apply hover:text-dot hover:bg-soft;
+}
+
+.link {
+  @include expanded {
+    @apply p-0 bg-transparent text-body hover:text-ink;
+  }
+}
+
+// The dot drops onto the label like the one of an i
+.label {
+  @apply relative;
+
+  &::before {
+    @apply absolute left-1/2 -top-1.5 w-[5px] h-[5px] -ml-[2.5px] bg-dot rounded-full opacity-0 transition duration-200;
+    content: '';
+    transform: translateY(-8px);
+    // Overshoot a bit
+    transition-timing-function: cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .link:hover &::before,
+  .link[aria-current] &::before {
+    @include expanded {
+      @apply opacity-100;
+      transform: none;
+    }
+  }
+}
+
+.button {
+  @apply p-2 -m-2 hover:text-dot transition-colors duration-100;
+}
+
+.icon_search { @include icons.find(currentColor); }
+.icon_feed { @include icons.rss(currentColor); }
+.icon_more { @include icons.ellipsis-v(currentColor); }
+.icon_light { @include icons.sun(currentColor); }
+.icon_dark { @include icons.moon(currentColor); }
+.icon_system { @include icons.computer(currentColor); }
+
+.feed {
+  .label {
+    @include expanded {
+      @apply sr-only;
+    }
+  }
+
+  .link {
+    @include expanded {
+      @apply w-auto p-2 -m-2 hover:text-dot;
+    }
+  }
+}
+
+.more {
+  @include expanded {
+    @apply hidden;
+  }
+}
+
+/* Theme switch */
+
+.theme_switch {
+  > .button {
+    @apply hidden;
+
+    @include expanded {
+      @apply block;
+    }
+  }
+
+  @include expanded {
+    @apply relative;
+  }
+
+  &:not([data-menu-open]) .theme_list {
+    @include expanded {
+      @apply hidden;
+    }
+  }
+}
+
+.theme_list {
+  @apply mt-1.5 pt-1.5 border-t border-line;
+
+  @include expanded {
+    @include popup;
+  }
+}
+
+.theme_option[aria-pressed='true'] {
+  @apply text-dot;
+}

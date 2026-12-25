@@ -1,0 +1,47 @@
+.toc {
+  @apply text-sm text-muted;
+
+  :global(.motion) & {
+    scroll-behavior: smooth;
+  }
+}
+
+.title {
+  @apply mb-3 font-bold text-ink;
+}
+
+.list {
+  @apply border-l border-line;
+
+  a {
+    @apply relative block py-1.5 leading-snug hover:text-ink transition-colors duration-100;
+    padding-left: calc(1rem + 1rem * var(--indent, 0));
+
+    // Marks the current section
+    &::before {
+      @apply absolute top-[0.8rem] -left-[4px] w-[7px] h-[7px] bg-dot rounded-full transition-transform duration-200;
+      content: '';
+      transform: scale(0);
+    }
+
+    &[aria-current] {
+      @apply text-ink;
+
+      &::before {
+        transform: none;
+      }
+    }
+  }
+}
+
+.collapsible {
+  @apply bg-soft rounded-lg;
+
+  summary {
+    @apply px-4 py-3 font-bold text-ink cursor-pointer;
+  }
+
+  .list {
+    @apply mx-5 mb-4;
+  }
+}

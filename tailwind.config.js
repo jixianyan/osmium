@@ -19,6 +19,18 @@ export default {
         night: {
           DEFAULT: config.darkBackground || '#191919',
         },
+        // These adapt to the color scheme on their own, see `styles/globals.scss`
+        page: 'var(--page)',
+        ink: 'var(--ink)',
+        body: 'var(--body)',
+        muted: 'var(--muted)',
+        line: 'var(--line)',
+        soft: 'var(--soft)',
+        brand: 'var(--brand)',
+        dot: 'var(--dot)',
+      },
+      fontFamily: {
+        mono: 'var(--font-mono, ui-monospace, monospace)',
       },
       borderRadius: {
         DEFAULT: '3px',

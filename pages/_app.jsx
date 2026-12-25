@@ -1,6 +1,6 @@
 import 'react-notion-x/src/styles.css'
-import { useEffect } from 'react'
 import App from 'next/app'
+import '@/styles/fonts.scss'
 import '@/styles/globals.scss'
 import '@/styles/notion.scss'
 import loadLocale from '@/assets/i18n'
@@ -16,13 +16,6 @@ import UserStyle from '@/components/user-style'
 const PROD = process.env.NODE_ENV === 'production'
 
 export default function MyApp ({ Component, pageProps, config, locale, data }) {
-  useEffect(() => {
-    document.body.classList.remove('fouc')
-    document.body.addEventListener('transitionend', () => {
-      document.body.classList.remove('fouc-transition')
-    }, { once: true })
-  }, [])
-
   return (
     <ConfigProvider value={config}>
       {PROD && <Analytics/>}

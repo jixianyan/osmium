@@ -1,0 +1,135 @@
+/* Dotted text */
+
+.word {
+  @apply whitespace-nowrap;
+}
+
+.tittle {
+  // Just reasonable defaults. The actual values are measured at runtime
+  --cut: 0.33em;
+  --dot-x: 0.157em;
+  --dot-y: 0.235em;
+
+  @apply relative inline-block leading-none;
+}
+
+.stem {
+  @apply inline-block;
+  clip-path: inset(var(--cut) -1em -1em);
+  transform-origin: 50% 90%;
+}
+
+.dot {
+  @apply absolute left-0 top-0 leading-none text-dot pointer-events-none;
+  transform-origin: var(--dot-x) calc(var(--dot-y) + 0.07em);
+
+  &::before {
+    @apply block;
+    content: attr(data-char);
+    clip-path: inset(-1em -1em calc(100% - var(--cut)));
+  }
+}
+
+/* Hooked title */
+
+.hooked_title {
+  // Fill the line, unless it makes the title too large or too small to be a title
+  font-size: clamp(2.75rem, calc(min(100vw - 2rem, 40rem) / var(--title-width)), 7rem);
+  @apply font-bold leading-none text-ink;
+
+  .tittle {
+    @apply cursor-pointer;
+  }
+
+  // Waiting for JavaScript to take over
+  @at-root :global(.motion) &[data-dots='pending'] .dot {
+    @apply invisible;
+    // Better late than never
+    animation: appear 0s 8s forwards;
+  }
+
+  &[data-dots='delivering'] .tittle:not([data-dotted]) .dot {
+    @apply invisible;
+  }
+
+  @media (hover: hover) {
+    @at-root :global(.motion) .hooked_title .tittle:hover .dot {
+      animation: hop 420ms ease-out;
+    }
+  }
+}
+
+.rig {
+  @apply absolute inset-0 invisible pointer-events-none;
+  // Nothing is visible above the area, but it's fine to go beyond the other sides
+  clip-path: inset(0 -100vw -100vh);
+
+  &[data-active] {
+    @apply visible;
+  }
+
+  svg {
+    @apply absolute left-0 top-0 overflow-visible;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 4.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  rect {
+    fill: var(--brand);
+    stroke: none;
+  }
+
+  .cable {
+    stroke-width: 1.7;
+  }
+
+  .ring {
+    stroke: var(--dot);
+    stroke-width: 2.2;
+  }
+}
+
+.flying {
+  @apply fixed z-20;
+}
+
+/* Runaway title */
+
+.runaway_title {
+  font-size: clamp(2.5rem, 11vw, 5rem);
+  @apply font-bold leading-tight text-ink;
+}
+
+.period {
+  @apply inline-block bg-dot rounded-full;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.08em;
+
+  // It should start from the letter
+  @at-root :global(.motion) .runaway_title[data-dots='pending'] & {
+    @apply invisible;
+    animation: appear 0s 8s forwards;
+  }
+}
+
+@keyframes appear {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-0.1em) scale(0.96, 1.06);
+  }
+
+  75% {
+    transform: scale(1.12, 0.86);
+  }
+}

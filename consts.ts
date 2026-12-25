@@ -1,4 +1,7 @@
-exports.FONTS_SANS = [
+// The `localStorage` key of the theme chosen by the visitor
+export const THEME_KEY = 'osmium-theme'
+
+export const FONTS_SANS = [
   'ui-sans-serif',
   'system-ui',
   '-apple-system',
@@ -24,7 +27,7 @@ exports.FONTS_SANS = [
   '"WenQuanYi Zen Hei Sharp"',
   'sans-serif',
 ]
-exports.FONTS_SERIF = [
+export const FONTS_SERIF = [
   '"Source Serif"',
   'ui-serif',
   'Georgia',
@@ -47,4 +50,22 @@ exports.FONTS_SERIF = [
   'PMingLiU',
   'MingLiU',
   'serif',
+]
+export const FONTS_SANS_CJK = [
+  '"PingFang SC"',
+  '"Hiragino Sans GB"',
+  '"Noto Sans CJK SC"',
+  '"Noto Sans SC"',
+  '"Source Han Sans SC"',
+  '"Microsoft YaHei"',
+  'sans-serif',
+]
+export const FONTS_MONO = [
+  'ui-monospace',
+  'SFMono-Regular',
+  'Consolas',
+  '"Liberation Mono"',
+  'Menlo',
+  'Courier',
+  'monospace',
 ]

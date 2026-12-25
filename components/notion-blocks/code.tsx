@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CodeBlock } from 'notion-types'
 import { getTextContent } from 'notion-utils'
+import './prism-manual'
 import { Code } from 'react-notion-x/build/third-party/code'
 import 'prismjs/themes/prism.css'
 import 'prismjs/components/prism-markup-templating'
@@ -36,6 +37,8 @@ import 'prismjs/components/prism-wasm'
 import 'prismjs/components/prism-yaml'
 import { useCopyToClipboard } from 'react-use'
 
+import { useLocale } from '@/contexts/locale'
+
 type Props = {
   block: CodeBlock
   defaultLanguage?: string
@@ -43,12 +46,28 @@ type Props = {
 }
 
 export default function CodeBlock (props: Props) {
-  const content = getTextContent(props.block.properties.title)
+  // There's nothing in a block which has just been created
+  if (!props.block.properties?.title) return null
+
+  return (
+    <div className="osmium-code">
+      <CopyButton content={getTextContent(props.block.properties.title)}/>
+      <Code {...props}/>
+    </div>
+  )
+}
+
+function CopyButton ({ content }: { content: string }) {
+  const locale = useLocale()
   const [state, copyToClipboard] = useCopyToClipboard()
   const button = useRef<HTMLButtonElement>(null)
 
+  // It's useless where there's no JavaScript, e.g. in a feed reader
+  const [isMounted, setIsMounted] = useState(false)
+  useEffect(() => setIsMounted(true), [])
+
   useEffect(() => {
-    if (state.error) return
+    if (!state.value || state.error) return
 
     button.current!.dataset.success = 'true'
     const timer = setTimeout(() => {
@@ -58,16 +77,18 @@ export default function CodeBlock (props: Props) {
     return () => clearTimeout(timer)
   }, [state])
 
-  function copy () {
-    copyToClipboard(content)
-  }
+  if (!isMounted) return null
 
   return (
-    <div className="osmium-code">
-      <button ref={button} type="button" className="copy-button" onClick={copy}>
-        <i/>
-      </button>
-      <Code {...props}/>
-    </div>
+    <button
+      ref={button}
+      type="button"
+      title={locale.PAGE.POST.COPY_CODE}
+      aria-label={locale.PAGE.POST.COPY_CODE}
+      className="copy-button"
+      onClick={() => copyToClipboard(content)}
+    >
+      <i/>
+    </button>
   )
 }

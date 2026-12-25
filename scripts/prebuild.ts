@@ -46,11 +46,14 @@ void async function main () {
 
   const configPage2 = new ConfigPage(db.recordMap.block, configPage.block!, db.schema!)
 
+  const logo = await prepareLogo(configPage)
+
   await prepareConfig(configPage2.codeBlocks.config, {
     databaseId: db.id,
     collectionId: (db.recordMap.block[db.id].value as CollectionViewPageBlock).collection_id!,
     version: await prepareVersion(),
-    logo: await prepareLogo(configPage),
+    logo,
+    logoIsDark: logo ? await isDarkImage(resolve(ROOT, 'public', logo)) : undefined,
     userStyle: configPage2.codeBlocks.style,
   })
 }()
@@ -88,6 +91,7 @@ type Extra = {
   collectionId: string
   version?: string
   logo?: string
+  logoIsDark?: boolean
   userStyle?: string
 }
 
@@ -106,6 +110,7 @@ async function prepareConfig (raw: string = '', extra: Extra) {
   Object.assign(config, {
     // TODO: Should we validate the value?
     since: config.since || new Date().getFullYear(),
+    descriptionFont: await prepareDescriptionFont(config.description),
     ...extra,
   })
 
@@ -192,6 +197,53 @@ async function prepareLogo (page: NotionPage) {
   await sharp(data).resize(32, 32).toFormat('png').toFile(resolve(ROOT, 'public/favicon.png'))
 
   return filename
+}
+
+/**
+ * Find out whether an image is hard to see on a dark background
+ */
+async function isDarkImage (path: string): Promise<boolean> {
+  const pixels = await sharp(path).resize(32, 32, { fit: 'inside' }).ensureAlpha().raw().toBuffer()
+
+  let opacity = 0
+  let brightness = 0
+  for (let i = 0; i < pixels.length; i += 4) {
+    const [r, g, b, a] = pixels.subarray(i, i + 4)
+    opacity += a
+    brightness += (r * 0.299 + g * 0.587 + b * 0.114) * a
+  }
+
+  // It brings its own background if nothing is transparent
+  const isOpaque = opacity / (pixels.length / 4) > 250
+  return !isOpaque && brightness / opacity < 90
+}
+
+/**
+ * Get a font for the description in Chinese, which matches the handwriting style of the site title
+ *
+ * Fonts having thousands of characters are too large for a single line of text, so get one with only the characters in
+ * use. That's about 2 kB.
+ */
+async function prepareDescriptionFont (description: string = ''): Promise<string | undefined> {
+  if (!/\p{Script=Han}/u.test(description)) return
+
+  console.log('Fetching font...')
+  try {
+    const css = await ofetch('https://fonts.googleapis.com/css2', {
+      query: { family: 'LXGW Marker Gothic', text: [...new Set(description)].join('') },
+      // The font would be in an old format if it was not for a modern browser
+      headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' },
+      responseType: 'text',
+    })
+    const [, url] = /url\((https:[^)]+)\) format\('woff2'\)/.exec(css)!
+    const data = await ofetch(url, { responseType: 'arrayBuffer' })
+
+    const filename = 'description.woff2'
+    fs.writeFileSync(resolve(ROOT, `public/${filename}`), Buffer.from(data))
+    return filename
+  } catch {
+    console.warn('Failed to fetch the font for the description, the default one will be used')
+  }
 }
 
 function abort (message: string): never {

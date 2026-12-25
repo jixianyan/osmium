@@ -4,13 +4,19 @@
     "INDEX": "文章",
     "RSS": "订阅",
     "SEARCH": "搜索",
-    "ABOUT": "关于"
+    "ABOUT": "关于",
+    "MENU": "菜单",
+    "THEME": "主题"
   },
   "PAGINATION": {
     "PREV": "上一页",
     "NEXT": "下一页"
   },
   "PAGE": {
+    "POST": {
+      "TOC": "本页内容",
+      "COPY_CODE": "复制"
+    },
     "SEARCH": {
       "INPUT_PLACEHOLDER": {
         "SEARCH_ARTICLES": "搜索文章",

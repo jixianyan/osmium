@@ -3,7 +3,7 @@
 /* NOTION CSS OVERRIDE */
 
 :root {
-  --no-leading: 1.5rem;
+  --no-leading: 1.75rem;
 
   /* Notion colors */
 
@@ -26,54 +26,164 @@
   --notion-purple_background: rgba(244, 240, 247, 0.8);
   --notion-pink_background: rgba(249, 238, 243, 0.8);
   --notion-red_background: rgb(253, 235, 236);
+}
 
-  &.dark {
-    --notion-gray: rgb(155, 155, 155);
-    --notion-brown: rgb(186, 133, 111);
-    --notion-orange: rgb(199, 125, 72);
-    --notion-yellow: rgb(202, 152, 73);
-    --notion-teal: rgb(82, 158, 114);
-    --notion-blue: rgb(94, 135, 201);
-    --notion-purple: rgb(157, 104, 211);
-    --notion-pink: rgb(209, 87, 150);
-    --notion-red: rgb(223, 84, 82);
+// `.dark-mode` is where react-notion-x sets its own colors
+.dark,
+.dark .notion.dark-mode {
+  --notion-gray: rgb(155, 155, 155);
+  --notion-brown: rgb(186, 133, 111);
+  --notion-orange: rgb(199, 125, 72);
+  --notion-yellow: rgb(202, 152, 73);
+  --notion-teal: rgb(82, 158, 114);
+  --notion-blue: rgb(94, 135, 201);
+  --notion-purple: rgb(157, 104, 211);
+  --notion-pink: rgb(209, 87, 150);
+  --notion-red: rgb(223, 84, 82);
 
-    --notion-gray_background: rgb(47, 47, 47);
-    --notion-brown_background: rgb(74, 50, 40);
-    --notion-orange_background: rgb(92, 59, 35);
-    --notion-yellow_background: rgb(86, 67, 40);
-    --notion-teal_background: rgb(36, 61, 48);
-    --notion-blue_background: rgb(20, 58, 78);
-    --notion-purple_background: rgb(60, 45, 73);
-    --notion-pink_background: rgb(78, 44, 60);
-    --notion-red_background: rgb(82, 46, 42);
-  }
+  --notion-gray_background: rgb(47, 47, 47);
+  --notion-brown_background: rgb(74, 50, 40);
+  --notion-orange_background: rgb(92, 59, 35);
+  --notion-yellow_background: rgb(86, 67, 40);
+  --notion-teal_background: rgb(36, 61, 48);
+  --notion-blue_background: rgb(20, 58, 78);
+  --notion-purple_background: rgb(60, 45, 73);
+  --notion-pink_background: rgb(78, 44, 60);
+  --notion-red_background: rgb(82, 46, 42);
 }
 
 .notion {
+  @apply p-0 text-base font-[inherit];
+  color: inherit;
+  line-height: var(--no-leading);
   overflow-wrap: break-word;
 
-  // Remove the top margin of the first content block since it doesn't make sense.
-  // The first and second elements are empty divs, so contents start from the third.
-  > :nth-child(3) {
-    @apply mt-0;
+  // Colors used by react-notion-x here and there
+  --fg-color: var(--body);
+  --fg-color-0: var(--line);
+  --fg-color-1: var(--line);
+  --fg-color-2: var(--line);
+  --fg-color-3: var(--muted);
+  --fg-color-4: var(--ink);
+  --fg-color-5: var(--line);
+  --fg-color-6: var(--ink);
+  --fg-color-icon: var(--muted);
+  --bg-color: var(--page);
+  --bg-color-0: var(--soft);
+  --bg-color-1: var(--soft);
+  --bg-color-2: var(--soft);
+  --select-color-0: var(--brand);
+
+  @supports (color: color-mix(in srgb, red, red)) {
+    --select-color-1: color-mix(in srgb, var(--dot) 25%, transparent);
+  }
+
+  // react-notion-x hides the outline of everything
+  :focus-visible {
+    outline: 2px solid var(--brand);
   }
 }
 
-.notion,
-.notion-text,
-.notion-quote,
-.notion-h-title {
-  @apply p-0;
-  line-height: var(--no-leading);
+.notion-page {
+  @apply w-auto px-0 items-stretch;
 }
 
-.notion-text + .notion-text {
-  @apply mt-3;
+.notion-full-width {
+  @apply px-0;
+}
+
+.notion-viewport {
+  z-index: -10;
+}
+
+.notion-collection-page-properties {
+  @apply hidden;
+}
+
+/* Spacing */
+
+// Everything that contains other blocks
+:is(
+  .notion,
+  .notion-column,
+  .notion-text-children,
+  .notion-callout-text,
+  .osmium-list-content,
+  .osmium-toggle-content,
+  .osmium-quote-content
+) {
+  > * {
+    @apply my-0;
+  }
+
+  > * + * {
+    @apply mt-4;
+  }
+
+  > .osmium-list + .osmium-list,
+  > .osmium-toggle + .osmium-toggle,
+  > .notion-to-do + .notion-to-do {
+    @apply mt-1.5;
+  }
+
+  > * + .notion-asset-wrapper,
+  > .notion-asset-wrapper + *,
+  > * + .notion-simple-table,
+  > .notion-simple-table + * {
+    @apply mt-6;
+  }
+
+  > * + .notion-hr,
+  > .notion-hr + * {
+    @apply mt-10;
+  }
+
+  > * + .notion-h1 {
+    @apply mt-12;
+  }
+
+  > * + .notion-h2 {
+    @apply mt-10;
+  }
+
+  > * + .notion-h3 {
+    @apply mt-8;
+  }
+
+  > .notion-h + *,
+  > .notion-h1 + .notion-h2,
+  > .notion-h2 + .notion-h3,
+  > .notion-h1 + .notion-h3 {
+    @apply mt-3;
+  }
+}
+
+// The first and second elements don't have visible content, so the article starts from the third
+.notion > :nth-child(3) {
+  @apply mt-0;
+}
+
+/* Text */
+
+.notion-text,
+.notion-blank {
+  @apply p-0;
+}
+
+.notion-link {
+  @apply text-brand border-0 opacity-100 transition-colors duration-100;
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    @apply text-dot;
+    text-decoration-color: currentColor;
+  }
 }
 
 .notion-page-link {
-  color: inherit;
+  @apply h-auto text-inherit;
 }
 
 .notion-page-title > .notion-page-icon-inline {
@@ -84,12 +194,47 @@ svg + .notion-page-title-text {
   @apply border-b-0;
 }
 
-.notion-h {
-  @apply px-0;
+.notion-inline-code {
+  @apply px-[0.35em] py-[0.15em] text-ink bg-soft border border-line rounded-md font-mono;
+  // Each line gets its own box if the code is wrapped
+  @apply box-decoration-clone;
+  font-size: 0.875em;
 }
 
+/* Headings */
+
+.notion-h {
+  @apply block p-0 font-bold leading-snug;
+}
+
+// Doesn't increase the specificity, since a block may have its own color
+:where(.notion-h) {
+  color: var(--ink);
+}
+
+.notion-h1 { font-size: 1.625rem; }
+.notion-h2 { font-size: 1.375rem; }
+.notion-h3 { font-size: 1.125rem; }
+
+.notion-header-anchor {
+  // `scroll-padding-top` is in charge
+  @apply top-0;
+}
+
+.notion-hash-link {
+  @apply hidden md:block;
+}
+
+/* Callout */
+
 .notion-callout {
-  &.notion-gray_background_co { background-color: var(--notion-gray_background); }
+  @apply flex items-start gap-x-3 px-4 py-3.5 border-line rounded-lg;
+
+  &[class*='_background_co'] {
+    @apply border-transparent;
+  }
+
+  &.notion-gray_background_co { background-color: var(--soft); }
   &.notion-brown_background_co { background-color: var(--notion-brown_background); }
   &.notion-orange_background_co { background-color: var(--notion-orange_background); }
   &.notion-yellow_background_co { background-color: var(--notion-yellow_background); }
@@ -100,7 +245,6 @@ svg + .notion-page-title-text {
   &.notion-red_background_co { background-color: var(--notion-red_background); }
 
   @at-root .dark & {
-    &.notion-gray_background_co { background-color: rgb(37, 37, 37); }
     &.notion-brown_background_co { background-color: rgb(47, 39, 35); }
     &.notion-orange_background_co { background-color: rgb(56, 40, 30); }
     &.notion-yellow_background_co { background-color: rgb(57, 46, 30); }
@@ -113,70 +257,77 @@ svg + .notion-page-title-text {
 }
 
 .notion-callout > .notion-page-icon-inline {
-  max-width: unset;
-  max-height: unset;
+  @apply flex-none flex justify-center items-center m-0 max-w-none max-h-none text-lg;
   height: var(--no-leading);
-  margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 1.05em;
 }
 
 .notion-callout-text {
-  @apply min-w-0;
-  padding-left: 2px;
-  padding-right: 2px;
+  @apply flex-1 min-w-0 m-0;
 }
+
+/* Bookmark */
 
 .notion-bookmark {
-  @apply border;
-  @apply border-gray-100;
-  color: inherit;
+  @apply text-inherit border-line hover:border-brand rounded-lg transition-colors duration-100;
+
+  .notion-bookmark-title {
+    @apply text-ink font-bold;
+  }
+
+  .notion-bookmark-description {
+    @apply text-muted opacity-100;
+  }
+
+  .notion-bookmark-link-text {
+    @apply text-muted;
+  }
+
+  // The website may have removed its images by now
+  img[data-broken] {
+    @apply invisible;
+  }
+
+  .notion-bookmark-link-icon:has(img[data-broken]),
+  .notion-bookmark-image:has(img[data-broken]) {
+    @apply hidden;
+  }
 }
 
-.notion-bookmark .notion-bookmark-title,
-.notion-bookmark .notion-bookmark-link div {
-  @apply text-gray-900 dark:text-gray-200;
+/* Equations */
+
+.notion-equation-inline {
+  // Let a wide one be scrolled. The padding has room for symbols sticking out a little, so that others don't need to be
+  @apply max-w-full px-1 -mx-1 overflow-x-auto overflow-y-hidden;
 }
 
-.notion-bookmark .notion-bookmark-description {
-  @apply text-gray-600 dark:text-gray-300;
-}
-
-pre[class*='language-'] {
-  line-height: inherit;
-}
-
-.notion-bookmark:hover {
-  @apply border-blue-400;
-}
-
-.notion-viewport {
-  z-index: -10;
-}
+/* Assets */
 
 .notion-asset-caption {
-  @apply text-center;
-  @apply text-gray-500 dark:text-gray-400;
+  @apply pt-3 pb-0 px-0 text-sm text-center text-muted;
 }
 
 .notion-asset-wrapper-image {
-  max-width: calc(100vw - 2rem);
+  @apply max-w-full;
+
+  img {
+    @apply rounded-lg;
+  }
 
   &.notion-asset-wrapper-full {
-    @apply max-w-full;
-
     > div {
-      @apply -mx-4;
-      width: var(--content-width) !important;
-      max-width: unset !important;
+      @apply max-w-full #{!important};
+    }
 
-      @media (min-width: theme('screens.lg')) {
-        @at-root .notion-full-width & {
-          align-self: flex-start !important;
-          margin-left: -96px;
-        }
+    // From edge to edge, unless there are other things beside the article
+    @media not all and (min-width: theme('screens.lg')) {
+      > div {
+        @apply -mx-4;
+        width: var(--content-width) !important;
+        max-width: unset !important;
+      }
+
+      img {
+        @apply rounded-none;
       }
     }
   }
@@ -187,109 +338,138 @@ pre[class*='language-'] {
 }
 
 .notion-asset-wrapper-tweet iframe {
-  @apply bg-day dark:bg-night;
+  @apply bg-page;
 }
 
-.notion-full-width {
-  @apply px-0;
-}
+/* Divider */
 
-.notion-page {
-  @apply w-auto px-0 items-stretch;
-}
-
-.notion-quote {
-  padding: 0.2em 0.9em;
-}
-
+// Dots, of course
 .notion-hr {
-  border-top-width: 1px;
-  border-top-style: solid;
+  @apply w-[4.5rem] h-2 mx-auto border-0;
+  background: radial-gradient(circle, var(--dot) 3px, transparent 3.5px) 0 0 / 1.5rem 100%;
 }
 
-.dark .notion-hr {
-  border-top-color: rgba(255, 255, 255, 0.13);
+/* Table */
+
+.notion-simple-table {
+  @apply block max-w-full overflow-x-auto text-sm leading-6 border-0;
+
+  // The element itself is a scrollable box, so this one acts as the table
+  tbody {
+    @apply table w-full;
+  }
+
+  td {
+    @apply min-w-[8rem] py-2 pl-0 pr-6 align-top border-0 border-b border-line;
+
+    &:last-child {
+      @apply pr-0;
+    }
+  }
+
+  tr:first-child td {
+    @apply font-bold text-ink bg-transparent border-b-2;
+  }
 }
+
+/* Database */
 
 .notion-collection {
   @apply max-w-full;
+
+  // They are supposed to be as wide as the window, with paddings to align with the content
+  .notion-table,
+  .notion-board {
+    @apply max-w-full #{!important};
+  }
+
+  .notion-collection-header,
+  .notion-collection-group-title,
+  .notion-table-view,
+  .notion-board-view {
+    @apply px-0 #{!important};
+  }
 }
 
-.notion-collection > .notion-collection-header {
-  @apply px-0 #{!important};
+.notion-board-body {
+  @apply pt-2;
 }
 
-.notion-collection > .notion-table {
-  @apply max-w-full #{!important};
+.notion-collection-column-title-icon {
+  @apply fill-muted;
 }
 
-.notion-collection > .notion-table > .notion-table-view {
-  @apply px-0 #{!important};
+.notion-collection-card {
+  @apply border border-line rounded-lg shadow-none;
 }
 
-.notion-collection-page-properties {
-  @apply hidden;
+/* To-do block */
+
+.notion-to-do {
+  @apply p-0;
+}
+
+.notion-to-do-item {
+  // Aligned to lists
+  @apply pl-0 min-h-0 grid grid-cols-[1.5rem_1fr] gap-x-1 items-start;
 }
 
 .notion-property-checkbox {
-  width: 24px;
-  margin-right: 2px !important;
-  display: flex;
-  justify-content: center;
+  @apply w-6 m-0 #{!important};
+  @apply flex justify-center items-center;
+  height: var(--no-leading);
 }
 
-.notion-to-do-body {
-  padding-left: 2px;
-  padding-right: 2px;
+.notion-property-checkbox-checked {
+  @apply bg-brand rounded-sm;
+
+  svg {
+    @apply fill-page;
+  }
 }
-
-/* react-notion-x code block */
-
-.notion-code {
-  max-width: calc(100vw - 2rem);
-}
-
-.notion-code-copy {
-  @apply hidden #{!important};
-}
-
-@import './prismjs.scss';
 
 /* Every block */
 
 .osmium-block {
-  padding: 3px 2px;
-  /* OVERRIDES */
-  @apply my-0.5;
-}
-
-.osmium-block .osmium-block {
-  @apply mt-1 mb-0;
+  @apply p-0;
 }
 
 /* List block */
 
 .osmium-list {
   > li {
-    @apply grid grid-cols-[1.5rem_1fr] gap-x-0.5 items-start;
+    @apply grid grid-cols-[1.5rem_1fr] gap-x-1 items-start;
 
     &::before {
-      @apply justify-self-center leading-6 mt-px;
+      @apply justify-self-center text-muted;
       font-size: 1.5em;
       font-family: Arial;
+      line-height: var(--no-leading);
     }
 
     @at-root {
       .osmium-list-item {
         @apply min-w-0;
       }
+
+      .osmium-list-content {
+        @apply mt-1.5;
+
+        // Leave more space for things like code
+        > :first-child:not(.osmium-list, .osmium-toggle) {
+          @apply mt-3;
+        }
+
+        > :last-child:not(.osmium-list, .osmium-toggle) {
+          @apply mb-4;
+        }
+      }
     }
   }
 
   @at-root ol#{&} > li::before {
     content: var(--list-item-index);
-    font-size: unset;
-    width: unset;
+    font: inherit;
     min-width: 1.5rem;
   }
 }
@@ -302,26 +482,29 @@ pre[class*='language-'] {
 
 .osmium-toggle {
   @apply w-full;
-  /* OVERRIDES */
-  @apply py-0;
 
   ::marker {
     @apply content-none;
   }
 
   > summary {
-    @apply relative cursor-pointer grid grid-cols-[24px_1fr] gap-x-0.5;
+    @apply relative cursor-pointer grid grid-cols-[1.5rem_1fr] gap-x-1;
+
+    // Safari
+    &::-webkit-details-marker {
+      @apply hidden;
+    }
 
     @at-root .osmium-toggle-empty > summary {
       @apply cursor-default;
     }
 
     @at-root .osmium-toggle-triangle {
-      @apply w-6 text-center rounded transition duration-75 ease-in flex justify-center items-center;
-      line-height: inherit;
+      @apply w-6 text-center text-muted rounded transition duration-75 ease-in flex justify-center items-center;
+      height: var(--no-leading);
 
       @at-root summary:hover > & {
-        background: rgba(55, 53, 47, 0.08);
+        @apply bg-soft;
 
         @at-root .osmium-toggle-empty > & {
           @apply bg-transparent;
@@ -352,27 +535,18 @@ pre[class*='language-'] {
   }
 
   @at-root .osmium-toggle-content {
-    @apply mt-0.5;
-    padding-left: 1.625rem;
-
-    > * {
-      /* OVERRIDES */
-      @apply my-0.5;
-    }
-
-    > :last-child {
-      @apply mb-0;
-    }
+    @apply mt-1.5 pl-7;
   }
 }
 
 /* Quote block */
 
 .osmium-quote {
-  > div {
-    padding-left: 14px;
-    padding-right: 14px;
-    border-left: 3px solid currentColor;
+  @apply px-5 border-l-[3px] border-current;
+
+  // It could have its own color
+  &:not([class*=' notion-']) {
+    @apply text-ink border-brand;
   }
 
   @at-root .osmium-quote-large {
@@ -383,37 +557,39 @@ pre[class*='language-'] {
 /* Code block */
 
 .osmium-code {
-  @apply mt-2 p-0 relative;
+  @apply relative;
 
   .copy-button {
-    @apply p-1 bg-transparent hover:bg-white dark:hover:bg-black rounded;
-    @apply absolute top-2.5 right-2.5;
+    @apply absolute z-[1] top-[0.8125rem] right-3 p-1 text-muted hover:text-ink bg-soft rounded;
 
     i {
-      @apply block w-5 h-5 bg-contain;
-      @include icons.copy(black, white);
+      @apply block w-5 h-5;
+      @include icons.copy(currentColor);
     }
 
     &[data-success] i {
-      @include icons.check(black, white);
+      @include icons.check(currentColor);
     }
 
     @media (hover: hover) {
-      @apply invisible;
+      @apply opacity-0 focus-visible:opacity-100;
 
       @at-root .osmium-code:hover .copy-button {
-        @apply visible;
+        @apply opacity-100;
       }
     }
   }
 
-  > pre {
-    @apply static;
-    @apply m-0 #{!important};
-    padding-top: calc(28px + 12px) !important;
-
-    @media (hover: hover) {
-      padding-top: 1em !important;
+  // The button is always visible on touch screens, so don't let it cover the end of the first line
+  @media (hover: none) {
+    > pre {
+      @apply pr-12 #{!important};
     }
   }
 }
+
+.notion-code-copy {
+  @apply hidden #{!important};
+}
+
+@import './prismjs.scss';

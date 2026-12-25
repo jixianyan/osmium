@@ -36,7 +36,6 @@ export default function SlugLayout ({ post, recordMap }: Props) {
         </div>
       </article>
       <aside>
-        {/* @ts-ignore */}
         <TableOfContents recordMap={recordMap} className={css.post_toc}/>
       </aside>
       <Comments post={post} className={css.post_comments}/>

@@ -13,10 +13,18 @@
 }
 
 @mixin _bg ($bg, $color, $darkColor: null) {
-  background-image: url(fill($bg, $color));
-  @if $darkColor {
-    @at-root .dark & {
-      background-image: url(fill($bg, $darkColor));
+  // An image can't inherit colors, but it's able to be the mask of something that can
+  @if $color == currentColor {
+    $mask: url(fill($bg, black)) center / contain no-repeat;
+    -webkit-mask: $mask;
+    mask: $mask;
+    background-color: currentColor;
+  } @else {
+    background-image: url(fill($bg, $color));
+    @if $darkColor {
+      @at-root .dark & {
+        background-image: url(fill($bg, $darkColor));
+      }
     }
   }
 }

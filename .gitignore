@@ -23,6 +23,7 @@
 *.pem
 /public/favicon.png
 /public/logo.*
+/public/description.woff2
 /pages/playground.js
 /pages/playground.jsx
 /osmium-config.json

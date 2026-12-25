@@ -3,6 +3,7 @@ import Database from '@/lib/server/database'
 
 import type { InferGetStaticPropsType } from 'next'
 
+import { useLocale } from '@/contexts/locale'
 import PostList from '@/components/PostList'
 import Pagination from '@/components/pagination'
 
@@ -18,7 +19,7 @@ export async function getStaticPaths () {
     paths: Array.from({ length: totalPages }, (_, idx) => ({
       params: { page: String(idx + 1) },
     })),
-    fallback: true,
+    fallback: 'blocking',
   }
 }
 
@@ -42,7 +43,10 @@ export async function getStaticProps ({ params: { page } }: { params: Record<str
 }
 
 export default function PagePage ({ posts, pageNum, showNext }: InferGetStaticPropsType<typeof getStaticProps>) {
+  const locale = useLocale()
+
   return <>
+    <h1 className="mb-10 text-3xl font-bold text-ink">{locale.NAV.INDEX}</h1>
     <PostList posts={posts}/>
     <Pagination page={pageNum} showNext={showNext}/>
   </>
