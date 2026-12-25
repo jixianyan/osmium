@@ -1,6 +1,5 @@
 import { Head, Html, Main, NextScript } from 'next/document'
 import cn from 'classnames'
-import { joinURL } from 'ufo'
 
 import { THEME_KEY } from '@/consts'
 import { getFontFamily, getMonoFontFamily } from '@/lib/font'
@@ -21,14 +20,6 @@ const initScript = `
     root.classList.add('motion')
   }
 })(document.documentElement)
-`
-
-const getDescriptionFontFace = () => `
-@font-face {
-  font-family: 'Site Description';
-  src: url('${joinURL('/', config.path, config.descriptionFont)}') format('woff2');
-  font-display: swap;
-}
 `
 
 export default function MyDocument () {
@@ -54,9 +45,6 @@ export default function MyDocument () {
           )
         }
         <script dangerouslySetInnerHTML={{ __html: initScript }}/>
-        {config.descriptionFont && (
-          <style dangerouslySetInnerHTML={{ __html: getDescriptionFontFace() }}/>
-        )}
       </Head>
       <body
         style={{
