@@ -20,6 +20,7 @@ export default function IndexLayout ({ posts, total }: Props) {
   return <>
     <section className={css.hero}>
       <HookedTitle ref={headingRef} text={config.title}/>
+      {config.description && <p className={css.hero_description}>{config.description}</p>}
     </section>
     <PostList posts={posts}/>
     {showNext && <Pagination page={1} showNext={showNext}/>}

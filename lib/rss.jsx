@@ -24,6 +24,7 @@ export async function generateRss (posts) {
   const year = new Date().getFullYear()
   const feed = new Feed({
     title: config.title,
+    description: config.description,
     // FIXME: Need to normalize
     id: `${config.link}/${config.path || ''}`,
     link: `${config.link}/${config.path || ''}`,
