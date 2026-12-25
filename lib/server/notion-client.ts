@@ -8,14 +8,30 @@ const { NOTION_ACCESS_TOKEN } = process.env
 /** Notion rejects requests with the default one, which is just the name of an HTTP library */
 export const USER_AGENT = 'notion-client'
 
+type FetchOptions = Parameters<NotionAPI['fetch']>[0]
+
+/**
+ * Notion turns away those who ask too much within a short time. Take a break then: 1 second at first, and twice as long
+ * every time after, unless Notion says how long
+ */
+const RETRY: NonNullable<FetchOptions['gotOptions']>['retry'] = {
+  limit: 6,
+  methods: ['POST'],
+  calculateDelay: ({ computedValue: delay, error }) => {
+    if (delay) console.warn(`${error.message}. Asking Notion again in ${Math.ceil(delay / 1000)} s...`)
+    return delay
+  },
+}
+
 /**
  * Catch up with the changes Notion has made to its API since this version of the library
  */
 class Client extends NotionAPI {
-  async fetch<T> (options: Parameters<NotionAPI['fetch']>[0]): Promise<T> {
+  async fetch<T> (options: FetchOptions): Promise<T> {
     const res = await super.fetch<any>({
       ...options,
       headers: { 'User-Agent': USER_AGENT, ...options.headers },
+      gotOptions: { retry: RETRY, ...options.gotOptions },
     })
     if (res.recordMap) unwrapRecords(res.recordMap)
     return res

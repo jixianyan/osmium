@@ -9,6 +9,27 @@ import type {
 import api from '../notion-client'
 import NotionPage from './notion-page'
 
+/** How long the data of a database is shared for, in milliseconds */
+const MAX_AGE = 10_000
+const shared = new Map<string, { recordMap: Promise<ExtendedRecordMap>, expires: number }>()
+
+/**
+ * Every page of the blog needs the whole database, even twice. Let those generated around the same time share it, because
+ * Notion turns away those who ask too much
+ */
+function getRecordMap (id: string) {
+  let entry = shared.get(id)
+  if (!entry || entry.expires < Date.now()) {
+    const current = entry = { recordMap: api.getPage(id), expires: Infinity }
+    shared.set(id, current)
+    current.recordMap.then(
+      () => { current.expires = Date.now() + MAX_AGE },
+      () => { shared.delete(id) },
+    )
+  }
+  return entry.recordMap
+}
+
 export default class NotionDatabase {
   id: string
   records: Map<string, NotionPage> = new Map()
@@ -25,7 +46,7 @@ export default class NotionDatabase {
       block: blockMap,
       collection: collectionMap,
       collection_query: collectionQuery,
-    } = this.recordMap = await api.getPage(this.id)
+    } = this.recordMap = await getRecordMap(this.id)
 
     const databasePage = blockMap[this.id].value as CollectionViewPageBlock
     // Check if this is a valid database

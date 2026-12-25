@@ -19,6 +19,8 @@ export async function getServerSideProps ({ res }) {
   const posts = [...db.posts.values()].map(post => post.json())
   const xmlFeed = await generateRss(posts.slice(0, 10))
   res.setHeader('Content-Type', 'text/xml')
+  // It takes dozens of requests to Notion, and feed readers come often. So let the CDN keep it for 10 minutes
+  res.setHeader('Cache-Control', 's-maxage=600')
   res.write(xmlFeed)
   res.end()
   return NOTHING
