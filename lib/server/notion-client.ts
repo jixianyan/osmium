@@ -5,7 +5,38 @@ import { NotionAPI } from 'notion-client'
 
 const { NOTION_ACCESS_TOKEN } = process.env
 
-const client = new NotionAPI({ authToken: NOTION_ACCESS_TOKEN })
+/** Notion rejects requests with the default one, which is just the name of an HTTP library */
+export const USER_AGENT = 'notion-client'
+
+/**
+ * Catch up with the changes Notion has made to its API since this version of the library
+ */
+class Client extends NotionAPI {
+  async fetch<T> (options: Parameters<NotionAPI['fetch']>[0]): Promise<T> {
+    const res = await super.fetch<any>({
+      ...options,
+      headers: { 'User-Agent': USER_AGENT, ...options.headers },
+    })
+    if (res.recordMap) unwrapRecords(res.recordMap)
+    return res
+  }
+}
+
+/**
+ * Every record used to be `{ value, role }`, but now it's `{ spaceId, value: { value, role } }`
+ */
+function unwrapRecords (recordMap: Record<string, any>) {
+  for (const records of Object.values(recordMap)) {
+    // Something like `__version__`
+    if (typeof records !== 'object') continue
+
+    for (const [id, record] of Object.entries<any>(records)) {
+      if (record?.value?.role) records[id] = record.value
+    }
+  }
+}
+
+const client = new Client({ authToken: NOTION_ACCESS_TOKEN })
 
 const PROXIED_METHODS = [
   'getPage',

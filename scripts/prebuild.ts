@@ -17,6 +17,7 @@ import destr from 'destr'
 
 import NotionDatabase from '../lib/server/notion-api/notion-database'
 import NotionPage from '../lib/server/notion-api/notion-page'
+import { USER_AGENT } from '../lib/server/notion-client'
 
 const ROOT = process.cwd()
 const CACHE_FILE = resolve(ROOT, 'osmium-cache.json')
@@ -184,7 +185,7 @@ async function prepareLogo (page: NotionPage) {
 
   console.log('Fetching logo...')
   const filename = 'logo' + ext
-  const data = await ofetch(url, { responseType: 'arrayBuffer' })
+  const data = await ofetch(url, { headers: { 'User-Agent': USER_AGENT }, responseType: 'arrayBuffer' })
   fs.writeFileSync(resolve(ROOT, `public/${filename}`), Buffer.from(data))
 
   // Generate favicon from the logo
